@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Việc Hôm Nay">
+    <title>Việc Hôm Nay - Đồng bộ Điện thoại & Máy tính</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background-color: #f1f5f9;
+            font-family: 'Inter', system-ui, sans-serif;
+            overscroll-behavior-y: none;
+        }
+        /* Hiệu ứng hoàn thành công việc */
+        .task-completing {
+            opacity: 0;
+            transform: translateX(24px) scale(0.96);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+        }
+        .task-completing .task-title {
+            text-decoration: line-through;
+            color: #94a3b8;
+        }
+        /* Animations */
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0.6; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.2s ease-out;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-[100dvh]">
+
+    <!-- =========================================================
+         MÀN HÌNH 1: ĐĂNG NHẬP TỐI GIẢN
+         ========================================================= -->
+    <section id="authScreen" class="min-h-[100dvh] flex items-center justify-center p-4 bg-gradient-to-br from-slate-50 via-indigo-50/40 to-emerald-50/30">
+        <div class="w-full max-w-md bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-200/80 p-6 sm:p-8 animate-fade-in">
+            <!-- Logo & Giới thiệu -->
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-brand-600 text-white flex items-center justify-center shadow-lg shadow-brand-600/30 mb-4">
+                    <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Việc Hôm Nay</h1>
+                <p class="text-sm text-slate-500 mt-1.5">Chụp việc trên điện thoại, xem &amp; hoàn thành ngay trên máy tính theo thời gian thực.</p>
+            </div>
+
+            <!-- Đăng nhập nhanh bằng Google -->
+            <button id="googleSignInBtn" type="button"
+                class="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-2xl border border-slate-300 bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-700 font-semibold text-sm transition shadow-sm">
+                <svg class="w-5 h-5" viewBox="0 0 24 24">
+                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                </svg>
+                <span>Tiếp tục với Google</span>
+            </button>
+
+            <div class="relative my-5">
+                <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200"></div></div>
+                <div class="relative flex justify-center text-xs"><span class="bg-white px-3 text-slate-400 font-medium">hoặc dùng Email</span></div>
+            </div>
+
+            <!-- Form Email / Mật khẩu -->
+            <form id="emailAuthForm" class="space-y-3.5">
+                <div>
+                    <label for="authEmail" class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+                    <input id="authEmail" type="email" required placeholder="ban@example.com"
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm transition">
+                </div>
+                <div>
+                    <label for="authPassword" class="block text-xs font-semibold text-slate-700 mb-1">Mật khẩu</label>
+                    <input id="authPassword" type="password" required minlength="6" placeholder="Ít nhất 6 ký tự"
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm transition">
+                </div>
+
+                <p id="authErrorMsg" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 font-medium"></p>
+
+                <button id="emailAuthSubmitBtn" type="submit"
+                    class="w-full py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white font-semibold text-sm shadow-lg shadow-brand-600/25 transition">
+                    Đăng nhập
+                </button>
+            </form>
+
+            <div class="mt-4 flex items-center justify-between text-xs">
+                <button id="toggleAuthModeBtn" type="button" class="text-brand-600 hover:underline font-semibold">
+                    Chưa có tài khoản? Đăng ký ngay
+                </button>
+                <button id="guestContinueBtn" type="button" class="text-slate-500 hover:text-slate-800 font-medium">
+                    Dùng thử nhanh
+                </button>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-100 text-[11px] text-slate-400 text-center leading-relaxed">
+                Dữ liệu công việc &amp; ảnh chụp được bảo mật và đồng bộ tự động giữa mọi thiết bị đăng nhập cùng tài khoản.
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+         MÀN HÌNH 2: BẢNG ĐIỀU KHIỂN CÔNG VIỆC CHÍNH
+         ========================================================= -->
+    <div id="appShell" class="hidden min-h-[100dvh] flex flex-col bg-slate-50">
+
+        <!-- HEADER CỐ ĐỊNH TRÊN CÙNG -->
+        <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-3.5 pb-3">
+                <div class="flex items-center justify-between gap-3">
+                    <!-- Tiêu đề & Ngày -->
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <p id="currentDateLabel" class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide truncate">Đang tải...</p>
+                            <!-- Trạng thái đồng bộ trực tiếp -->
+                            <span id="syncStatusBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                                <span id="syncStatusDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                <span id="syncStatusText">Đã đồng bộ</span>
+                            </span>
+                        </div>
+                        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Việc Hôm Nay</h1>
+                    </div>
+
+                    <!-- Cụm nút bên phải: Cài đặt sáng, Thêm việc (Desktop), Tài khoản -->
+                    <div class="flex items-center gap-2 shrink-0">
+                        <!-- Nút Chụp/Thêm nổi bật trên màn hình máy tính -->
+                        <button id="desktopAddBtn" type="button"
+                            class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-95 text-white font-semibold text-sm shadow-md shadow-brand-600/20 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                            </svg>
+                            <span>Thêm công việc</span>
+                        </button>
+
+                        <!-- Nút Cài đặt nhắc nhở buổi sáng -->
+                        <button id="openSettingsBtn" type="button" aria-label="Cài đặt thông báo buổi sáng"
+                            class="relative flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 transition text-slate-700 font-medium text-sm">
+                            <svg class="w-5 h-5 text-brand-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                            </svg>
+                            <span id="morningBadgeTime" class="text-xs font-semibold">07:30</span>
+                            <span id="morningActiveDot" class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+                        </button>
+
+                        <!-- Nút Tài khoản / Đăng xuất -->
+                        <button id="accountMenuBtn" type="button" aria-label="Tài khoản"
+                            class="flex items-center justify-center w-9 h-9 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 font-bold text-sm border border-brand-200/70 transition">
+                            <span id="userAvatarInitial">U</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Thanh thống kê nhanh -->
+                <div class="mt-3 flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+                    <div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-50 text-brand-700 text-xs font-semibold shrink-0 border border-brand-100">
+                        <span id="statTotal">0</span> công việc
+                    </div>
+                    <div id="statOverdueBadge" class="hidden flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-semibold shrink-0 border border-rose-200">
+                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                        <span id="statOverdue">0</span> quá hạn
+                    </div>
+                    <div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-semibold shrink-0 border border-amber-200/70">
+                        <span id="statToday">0</span> hôm nay
+                    </div>
+                    <div id="userEmailPill" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-medium shrink-0 ml-auto">
+                        Đang đăng nhập...
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- NỘI DUNG CHÍNH: DANH SÁCH CÔNG VIỆC RESPONSIVE (1 cột Mobile / 2 cột Tablet / 3 cột Desktop) -->
+        <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 pb-32 sm:pb-12">
+            <!-- Lưới công việc -->
+            <div id="taskList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4"></div>
+
+            <!-- Trạng thái trống -->
+            <div id="emptyState" class="hidden flex-col items-center justify-center text-center py-20 px-6">
+                <div class="w-20 h-20 rounded-3xl bg-brand-50 text-brand-600 flex items-center justify-center mb-4">
+                    <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <h3 class="text-base font-bold text-slate-800">Tuyệt vời! Bạn đã xong hết việc</h3>
+                <p class="text-sm text-slate-500 mt-1.5 max-w-xs">Bấm nút <b>Chụp ảnh công việc</b> để ghi lại nhiệm vụ mới. Dữ liệu sẽ tự đồng bộ giữa điện thoại và máy tính.</p>
+            </div>
+        </main>
+
+        <!-- THANH HÀNH ĐỘNG DƯỚI CÙNG (Dành cho Điện thoại thao tác 1 tay) -->
+        <div class="sm:hidden fixed bottom-0 left-0 right-0 z-20 px-4 pb-5 pt-3 bg-gradient-to-t from-slate-100 via-slate-100/95 to-transparent pointer-events-none">
+            <div class="flex items-center gap-2.5 pointer-events-auto">
+                <label for="cameraInput"
+                    class="flex-1 flex items-center justify-center gap-2.5 bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white font-semibold py-3.5 px-5 rounded-2xl shadow-lg shadow-brand-600/30 cursor-pointer transition select-none">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    <span>Chụp ảnh / Tải ảnh việc</span>
+                </label>
+                <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden">
+
+                <button id="addTextTaskBtn" type="button" aria-label="Thêm công việc mới"
+                    class="flex items-center justify-center w-14 h-[52px] bg-white hover:bg-slate-50 active:scale-95 text-slate-700 border border-slate-200 rounded-2xl shadow-md transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 1: THÊM / CHỈNH SỬA CÔNG VIỆC
+         ========================================================= -->
+    <div id="taskModal" class="hidden fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-[2px] sm:p-4 animate-fade-in">
+        <div class="w-full max-w-lg bg-white rounded-t-3xl sm:rounded-3xl max-h-[92dvh] flex flex-col animate-slide-up shadow-2xl">
+            <div class="px-5 pt-4 pb-3 border-b border-slate-100 flex items-center justify-between">
+                <h2 id="taskModalHeading" class="text-lg font-bold text-slate-900">Chi tiết công việc</h2>
+                <button id="closeTaskModalBtn" type="button" class="p-2 -mr-2 rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="taskForm" class="p-5 space-y-4 overflow-y-auto">
+                <!-- Xem trước ảnh chụp -->
+                <div class="relative rounded-2xl overflow-hidden bg-slate-100 border border-slate-200">
+                    <img id="photoPreviewImg" src="" alt="Ảnh công việc" class="w-full max-h-52 object-cover hidden">
+                    <div id="photoPlaceholder" class="py-6 px-4 text-center flex flex-col items-center justify-center gap-2">
+                        <div class="w-11 h-11 rounded-full bg-white shadow-sm flex items-center justify-center text-brand-600">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                        </div>
+                        <p class="text-xs text-slate-500">Chụp trực tiếp hoặc tải ảnh (chỉ lưu cục bộ trên máy này để đồng bộ nhanh)</p>
+                        <label for="modalGalleryInput" class="px-3.5 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-brand-600 cursor-pointer hover:bg-brand-50 transition">
+                            Chọn ảnh từ máy / Chụp ảnh
+                        </label>
+                    </div>
+                    <button id="removePhotoBtn" type="button" class="hidden absolute top-2 right-2 p-1.5 rounded-full bg-slate-900/70 text-white hover:bg-slate-900">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                    <input id="modalGalleryInput" type="file" accept="image/*" class="hidden">
+                </div>
+
+                <!-- Tên công việc -->
+                <div>
+                    <label for="taskTitleInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                        Tên công việc <span class="text-rose-500">*</span>
+                    </label>
+                    <input id="taskTitleInput" type="text" required placeholder="VD: Gửi báo cáo doanh thu tuần..."
+                        class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm transition">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <!-- Thời gian hoàn thành -->
+                    <div>
+                        <label for="taskDueInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                            Hạn hoàn thành
+                        </label>
+                        <input id="taskDueInput" type="datetime-local" required
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm bg-white transition">
+                    </div>
+
+                    <!-- Thời gian nhắc nhở -->
+                    <div>
+                        <label for="taskReminderSelect" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                            Thời gian nhắc nhở
+                        </label>
+                        <select id="taskReminderSelect"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm bg-white transition">
+                            <option value="none">Không nhắc riêng</option>
+                            <option value="0">Đúng giờ hoàn thành</option>
+                            <option value="30" selected>Trước 30 phút</option>
+                            <option value="60">Trước 1 tiếng</option>
+                            <option value="custom">Chọn giờ tùy chỉnh...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Giờ nhắc tùy chỉnh -->
+                <div id="customReminderWrapper" class="hidden">
+                    <label for="taskCustomReminderInput" class="block text-xs font-medium text-slate-600 mb-1">
+                        Giờ nhắc nhở cụ thể
+                    </label>
+                    <input id="taskCustomReminderInput" type="datetime-local"
+                        class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-brand-500 outline-none text-sm bg-white">
+                </div>
+
+                <!-- Nút Lưu -->
+                <div class="pt-2">
+                    <button id="saveTaskBtn" type="submit"
+                        class="w-full py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white font-semibold text-sm shadow-lg shadow-brand-600/25 transition">
+                        Lưu &amp; Đồng bộ ngay
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 2: PHÓNG TO ẢNH (LIGHTBOX)
+         ========================================================= -->
+    <div id="imageViewerModal" class="hidden fixed inset-0 z-50 bg-black/92 flex flex-col items-center justify-center p-4 animate-fade-in">
+        <button id="closeImageViewerBtn" type="button" class="absolute top-4 right-4 p-2.5 rounded-full bg-white/15 text-white hover:bg-white/25 transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </button>
+        <img id="viewerImg" src="" alt="Xem chi tiết ảnh" class="max-w-full max-h-[82dvh] rounded-xl object-contain shadow-2xl">
+        <p id="viewerCaption" class="text-white/95 text-sm font-medium mt-4 text-center max-w-lg px-2"></p>
+    </div>
+
+    <!-- =========================================================
+         MODAL 3: CÀI ĐẶT NHẮC NHỞ BUỔI SÁNG & HƯỚNG DẪN CÀI APP
+         ========================================================= -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-[2px] sm:p-4 animate-fade-in">
+        <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl animate-slide-up shadow-2xl max-h-[92dvh] overflow-y-auto">
+            <div class="px-5 pt-4 pb-3 border-b border-slate-100 flex items-center justify-between">
+                <h2 class="text-lg font-bold text-slate-900">Nhắc nhở buổi sáng</h2>
+                <button id="closeSettingsBtn" type="button" class="p-2 -mr-2 rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-5">
+                <div class="flex items-center justify-between gap-4">
+                    <div>
+                        <p class="font-semibold text-slate-800 text-sm">Thông báo công việc mỗi sáng</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Đồng bộ cài đặt giữa điện thoại &amp; máy tính</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                        <input id="morningEnabledToggle" type="checkbox" class="sr-only peer" checked>
+                        <div class="w-11 h-6 bg-slate-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-600"></div>
+                    </label>
+                </div>
+
+                <div class="flex items-center justify-between gap-4 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70">
+                    <span class="text-sm font-medium text-slate-700">Giờ gửi thông báo</span>
+                    <input id="morningTimeInput" type="time" value="07:30"
+                        class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800 focus:border-brand-500 outline-none">
+                </div>
+
+                <button id="testNotificationBtn" type="button"
+                    class="w-full py-3 rounded-2xl bg-brand-50 hover:bg-brand-100 active:scale-[0.98] text-brand-700 font-semibold text-sm flex items-center justify-center gap-2 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                    </svg>
+                    <span>Gửi thử thông báo sáng</span>
+                </button>
+
+                <!-- Hướng dẫn ngắn gọn cài đặt -->
+                <div class="rounded-2xl bg-amber-50 border border-amber-200/70 p-3.5 text-xs text-amber-900 space-y-1.5 leading-relaxed">
+                    <p class="font-semibold">💡 Ghim ứng dụng ra màn hình:</p>
+                    <p><b>• Điện thoại:</b> Bấm Chia sẻ (iOS) / menu ⋮ (Android) → <b>Thêm vào Màn hình chính</b>.</p>
+                    <p><b>• Máy tính:</b> Mở bằng Chrome/Edge → bấm biểu tượng <b>Cài đặt ứng dụng</b> ở cuối thanh địa chỉ để ghim lên Taskbar.</p>
+                </div>
+
+                <button id="saveSettingsBtn" type="button"
+                    class="w-full py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-lg shadow-brand-600/20 transition">
+                    Lưu cài đặt
+                </button>
+
+                <button id="signOutBtn" type="button"
+                    class="w-full py-2.5 rounded-2xl border border-rose-200 text-rose-600 hover:bg-rose-50 font-semibold text-xs transition">
+                    Đăng xuất tài khoản
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST THÔNG BÁO + NÚT HOÀN TÁC -->
+    <div id="toast" class="hidden fixed bottom-24 sm:bottom-6 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-md z-50 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center justify-between gap-3 animate-slide-up">
+        <span id="toastMessage" class="text-sm font-medium leading-snug"></span>
+        <button id="toastUndoBtn" type="button" class="hidden text-sm font-bold text-amber-400 hover:text-amber-300 shrink-0 px-2.5 py-1 rounded-lg bg-white/10">
+            Hoàn tác
+        </button>
+    </div>
+
+    <!-- =========================================================
+         LOGIC ĐỒNG BỘ THỜI GIAN THỰC (FIREBASE AUTH + FIRESTORE)
+         ========================================================= -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getAuth,
+            signInWithCustomToken,
+            signInAnonymously,
+            GoogleAuthProvider,
+            signInWithPopup,
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            onAuthStateChanged,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            collection,
+            doc,
+            setDoc,
+            addDoc,
+            updateDoc,
+            deleteDoc,
+            onSnapshot
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Lấy cấu hình môi trường
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined'
+            ? JSON.parse(__firebase_config)
+            : null;
+
+        let app = null;
+        let auth = null;
+        let db = null;
+        let currentUser = null;
+        let unsubscribeTasks = null;
+        let unsubscribeSettings = null;
+
+        // Trạng thái ứng dụng
+        let tasks = [];
+        let settings = {
+            morningEnabled: true,
+            morningTime: '07:30',
+            lastMorningSentDate: ''
+        };
+        let isRegisterMode = false;
+        let editingTaskId = null;
+        let currentPhotoDataUrl = '';
+        let lastDeletedTask = null;
+        let toastTimer = null;
+
+        // Khởi tạo Firebase an toàn
+        if (firebaseConfig) {
+            app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+        }
+
+        // Hàm tiện ích tạo đường dẫn Firestore chuẩn
+        const getTasksColRef = (uid) => collection(db, 'artifacts', appId, 'users', uid, 'tasks');
+        const getTaskDocRef = (uid, taskId) => doc(db, 'artifacts', appId, 'users', uid, 'tasks', taskId);
+        const getSettingsDocRef = (uid) => doc(db, 'artifacts', appId, 'users', uid, 'settings', 'preferences');
+
+        /* =========================================================
+           LƯU TRỮ ẢNH CỤC BỘ (LOCALSTORAGE) - KHÔNG ĐỒNG BỘ LÊN CLOUD
+           ========================================================= */
+        const LOCAL_PHOTO_PREFIX = 'vhn_photo_';
+
+        function saveLocalPhoto(taskId, dataUrl) {
+            try {
+                if (dataUrl) {
+                    localStorage.setItem(LOCAL_PHOTO_PREFIX + taskId, dataUrl);
+                } else {
+                    localStorage.removeItem(LOCAL_PHOTO_PREFIX + taskId);
+                }
+            } catch (err) {
+                console.warn('Bộ nhớ cục bộ đầy hoặc không khả dụng:', err);
+            }
+        }
+
+        function getLocalPhoto(taskId) {
+            try {
+                return localStorage.getItem(LOCAL_PHOTO_PREFIX + taskId) || '';
+            } catch (err) {
+                return '';
+            }
+        }
+
+        function removeLocalPhoto(taskId) {
+            try {
+                localStorage.removeItem(LOCAL_PHOTO_PREFIX + taskId);
+            } catch (err) {
+                // bỏ qua
+            }
+        }
+
+        /* =========================================================
+           TRẠNG THÁI ĐỒNG BỘ (UI)
+           ========================================================= */
+        function setSyncStatus(state, label) {
+            const badge = document.getElementById('syncStatusBadge');
+            const dot = document.getElementById('syncStatusDot');
+            const text = document.getElementById('syncStatusText');
+
+            text.textContent = label;
+            badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border shrink-0 ';
+            dot.className = 'w-1.5 h-1.5 rounded-full ';
+
+            if (state === 'syncing') {
+                badge.className += 'bg-amber-50 text-amber-700 border-amber-200';
+                dot.className += 'bg-amber-500 animate-pulse';
+            } else if (state === 'offline') {
+                badge.className += 'bg-rose-50 text-rose-700 border-rose-200';
+                dot.className += 'bg-rose-500';
+            } else {
+                badge.className += 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                dot.className += 'bg-emerald-500';
+            }
+        }
+
+        window.addEventListener('online', () => setSyncStatus('synced', 'Đã đồng bộ'));
+        window.addEventListener('offline', () => setSyncStatus('offline', 'Ngoại tuyến'));
+
+        /* =========================================================
+           XỬ LÝ XÁC THỰC NGƯỜI DÙNG
+           ========================================================= */
+        function showAuthError(msg) {
+            const el = document.getElementById('authErrorMsg');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+        }
+
+        function clearAuthError() {
+            document.getElementById('authErrorMsg').classList.add('hidden');
+        }
+
+        function startCloudListeners(user) {
+            if (!db || !user) return;
+            setSyncStatus('syncing', 'Đang đồng bộ...');
+
+            // Hủy listener cũ nếu có
+            if (unsubscribeTasks) unsubscribeTasks();
+            if (unsubscribeSettings) unsubscribeSettings();
+
+            // Lắng nghe danh sách công việc theo thời gian thực
+            unsubscribeTasks = onSnapshot(
+                getTasksColRef(user.uid),
+                (snapshot) => {
+                    tasks = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                    renderTasks();
+                    setSyncStatus(navigator.onLine ? 'synced' : 'offline', navigator.onLine ? 'Đã đồng bộ' : 'Ngoại tuyến');
+                },
+                (err) => {
+                    console.error('Lỗi đồng bộ công việc:', err);
+                    setSyncStatus('offline', 'Lỗi đồng bộ');
+                }
+            );
+
+            // Lắng nghe cài đặt giờ nhắc buổi sáng
+            unsubscribeSettings = onSnapshot(
+                getSettingsDocRef(user.uid),
+                (docSnap) => {
+                    if (docSnap.exists()) {
+                        settings = { ...settings, ...docSnap.data() };
+                        updateMorningUI();
+                    }
+                },
+                (err) => {
+                    console.error('Lỗi đồng bộ cài đặt:', err);
+                }
+            );
+        }
+
+        function enterAppUI(user) {
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('appShell').classList.remove('hidden');
+
+            const label = user.email || (user.isAnonymous ? 'Khách (đồng bộ tạm)' : 'Tài khoản');
+            document.getElementById('userEmailPill').textContent = label;
+            document.getElementById('userAvatarInitial').textContent = (label[0] || 'U').toUpperCase();
+
+            updateHeaderDate();
+            updateMorningUI();
+            startCloudListeners(user);
+        }
+
+        function exitAppUI() {
+            if (unsubscribeTasks) { unsubscribeTasks(); unsubscribeTasks = null; }
+            if (unsubscribeSettings) { unsubscribeSettings(); unsubscribeSettings = null; }
+            tasks = [];
+            currentUser = null;
+            document.getElementById('appShell').classList.add('hidden');
+            document.getElementById('authScreen').classList.remove('hidden');
+        }
+
+        if (auth) {
+            onAuthStateChanged(auth, (user) => {
+                if (user) {
+                    currentUser = user;
+                    enterAppUI(user);
+                } else {
+                    exitAppUI();
+                }
+            });
+
+            // Ưu tiên token tự động nếu môi trường cung cấp
+            (async () => {
+                try {
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    }
+                } catch (err) {
+                    console.error('Không thể đăng nhập bằng token tự động:', err);
+                }
+            })();
+        }
+
+        /* =========================================================
+           NÉN ẢNH CHỤP (MAX 800PX, JPEG 0.6) ĐỂ LƯU MƯỢT TRÊN ĐÁM MÂY
+           ========================================================= */
+        function compressImage(file, maxWidth = 800, quality = 0.6) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let width = img.width;
+                        let height = img.height;
+                        if (width > maxWidth) {
+                            height = Math.round((height * maxWidth) / width);
+                            width = maxWidth;
+                        }
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        /* =========================================================
+           HIỂN THỊ & ĐỊNH DẠNG THỜI GIAN
+           ========================================================= */
+        function toDateTimeLocal(date) {
+            const pad = n => String(n).padStart(2, '0');
+            return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+        }
+
+        function updateHeaderDate() {
+            const now = new Date();
+            const options = { weekday: 'long', day: 'numeric', month: 'long' };
+            document.getElementById('currentDateLabel').textContent = now.toLocaleDateString('vi-VN', options);
+        }
+
+        function formatDueInfo(isoString) {
+            const due = new Date(isoString);
+            const now = new Date();
+            const diffMs = due - now;
+            const diffMins = Math.round(diffMs / 60000);
+            const timeStr = due.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+            const isToday = due.toDateString() === now.toDateString();
+
+            const tomorrow = new Date(now);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const isTomorrow = due.toDateString() === tomorrow.toDateString();
+
+            if (diffMs < 0) {
+                const absMins = Math.abs(diffMins);
+                const ago = absMins < 60 ? `${absMins} phút` : (absMins < 1440 ? `${Math.floor(absMins / 60)} giờ` : `${Math.floor(absMins / 1440)} ngày`);
+                return { label: `Quá hạn ${ago}`, badgeClass: 'bg-rose-50 text-rose-700 border-rose-200', isOverdue: true, isToday };
+            }
+            if (diffMins <= 60) {
+                return { label: `Còn ${Math.max(1, diffMins)} phút`, badgeClass: 'bg-amber-50 text-amber-700 border-amber-200', isOverdue: false, isToday };
+            }
+            if (isToday) {
+                return { label: `Hôm nay, ${timeStr}`, badgeClass: 'bg-amber-50 text-amber-700 border-amber-200', isOverdue: false, isToday: true };
+            }
+            if (isTomorrow) {
+                return { label: `Ngày mai, ${timeStr}`, badgeClass: 'bg-brand-50 text-brand-700 border-brand-200', isOverdue: false, isToday: false };
+            }
+            const dateStr = due.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
+            return { label: `${dateStr}, ${timeStr}`, badgeClass: 'bg-slate-100 text-slate-600 border-slate-200', isOverdue: false, isToday: false };
+        }
+
+        function formatReminderLabel(task) {
+            if (task.reminderMode === 'none') return '';
+            if (task.reminderMode === '0') return 'Nhắc đúng giờ';
+            if (task.reminderMode === '30') return 'Nhắc trước 30 phút';
+            if (task.reminderMode === '60') return 'Nhắc trước 1 tiếng';
+            if (task.reminderMode === 'custom' && task.customReminderAt) {
+                const d = new Date(task.customReminderAt);
+                return `Nhắc ${d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })} ${d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' })}`;
+            }
+            return '';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text || '';
+            return div.innerHTML;
+        }
+
+        /* =========================================================
+           RENDER DANH SÁCH CÔNG VIỆC
+           ========================================================= */
+        function renderTasks() {
+            const listEl = document.getElementById('taskList');
+            const emptyEl = document.getElementById('emptyState');
+
+            const sorted = [...tasks].sort((a, b) => new Date(a.dueAt) - new Date(b.dueAt));
+
+            let overdueCount = 0;
+            let todayCount = 0;
+
+            listEl.innerHTML = '';
+
+            if (sorted.length === 0) {
+                emptyEl.classList.remove('hidden');
+                emptyEl.classList.add('flex');
+            } else {
+                emptyEl.classList.add('hidden');
+                emptyEl.classList.remove('flex');
+
+                sorted.forEach(task => {
+                    const dueInfo = formatDueInfo(task.dueAt);
+                    if (dueInfo.isOverdue) overdueCount++;
+                    if (dueInfo.isToday) todayCount++;
+                    const reminderText = formatReminderLabel(task);
+                    const localPhoto = getLocalPhoto(task.id);
+
+                    const card = document.createElement('article');
+                    card.id = `task-${task.id}`;
+                    card.className = 'bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm hover:shadow-md transition-all flex flex-col gap-3';
+
+                    card.innerHTML = `
+                        <div class="flex items-start gap-3">
+                            <!-- Nút hoàn thành -->
+                            <button type="button" data-complete-id="${task.id}" aria-label="Đánh dấu hoàn thành"
+                                class="mt-0.5 w-7 h-7 rounded-full border-2 border-slate-300 hover:border-emerald-500 active:scale-90 flex items-center justify-center shrink-0 transition text-transparent hover:text-emerald-500">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                </svg>
+                            </button>
+
+                            <!-- Nội dung & Edit -->
+                            <div class="flex-1 min-w-0">
+                                <h3 class="task-title text-[15px] font-semibold text-slate-900 leading-snug break-words">
+                                    ${escapeHtml(task.title)}
+                                </h3>
+                                <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold border ${dueInfo.badgeClass}">
+                                        ${dueInfo.label}
+                                    </span>
+                                    ${reminderText ? `
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-medium bg-slate-50 text-slate-500 border border-slate-200/70">
+                                        ${reminderText}
+                                    </span>` : ''}
+                                </div>
+                            </div>
+
+                            <!-- Nút sửa -->
+                            <button type="button" data-edit-id="${task.id}" aria-label="Chỉnh sửa"
+                                class="p-1.5 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50 transition shrink-0">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                </svg>
+                            </button>
+                        </div>
+
+                        ${localPhoto ? `
+                        <button type="button" data-zoom-id="${task.id}" aria-label="Phóng to ảnh"
+                            class="w-full h-36 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 active:scale-[0.99] transition group relative">
+                            <img src="${localPhoto}" alt="Ảnh công việc" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                            <span class="absolute bottom-2 right-2 px-2 py-1 rounded-lg bg-slate-900/65 text-white text-[10px] font-semibold backdrop-blur-sm">
+                                Phóng to
+                            </span>
+                        </button>` : (task.hasLocalPhoto ? `
+                        <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-xs text-slate-500">
+                            <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                            <span>Ảnh lưu trên thiết bị đã chụp</span>
+                        </div>` : '')}
+                    `;
+                    listEl.appendChild(card);
+                });
+            }
+
+            document.getElementById('statTotal').textContent = sorted.length;
+            document.getElementById('statToday').textContent = todayCount;
+            const overdueBadge = document.getElementById('statOverdueBadge');
+            if (overdueCount > 0) {
+                overdueBadge.classList.remove('hidden');
+                document.getElementById('statOverdue').textContent = overdueCount;
+            } else {
+                overdueBadge.classList.add('hidden');
+            }
+        }
+
+        /* =========================================================
+           TOAST + HOÀN TÁC
+           ========================================================= */
+        function showToast(message, showUndo = false) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = message;
+            document.getElementById('toastUndoBtn').classList.toggle('hidden', !showUndo);
+            toast.classList.remove('hidden');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), showUndo ? 5500 : 3000);
+        }
+
+        /* =========================================================
+           THAO TÁC CRUD TRÊN ĐÁM MÂY
+           ========================================================= */
+        async function completeTask(id) {
+            if (!currentUser || !db) return;
+            const target = tasks.find(t => t.id === id);
+            if (!target) return;
+
+            const cardEl = document.getElementById(`task-${id}`);
+            if (cardEl) cardEl.classList.add('task-completing');
+
+            lastDeletedTask = { ...target, _localPhoto: getLocalPhoto(id) };
+            setSyncStatus('syncing', 'Đang đồng bộ...');
+
+            setTimeout(async () => {
+                try {
+                    await deleteDoc(getTaskDocRef(currentUser.uid, id));
+                    removeLocalPhoto(id);
+                    showToast('Đã hoàn thành & xóa khỏi mọi thiết bị', true);
+                } catch (err) {
+                    console.error('Lỗi xóa công việc:', err);
+                    showToast('Không thể xóa công việc, vui lòng thử lại.');
+                }
+            }, 340);
+        }
+
+        function openTaskModal({ photoUrl = '', taskToEdit = null } = {}) {
+            editingTaskId = taskToEdit ? taskToEdit.id : null;
+            currentPhotoDataUrl = taskToEdit ? getLocalPhoto(taskToEdit.id) : photoUrl;
+
+            document.getElementById('taskModalHeading').textContent = taskToEdit ? 'Chỉnh sửa công việc' : 'Thêm công việc mới';
+            document.getElementById('taskTitleInput').value = taskToEdit ? taskToEdit.title : '';
+
+            const defaultDue = taskToEdit ? new Date(taskToEdit.dueAt) : new Date(Date.now() + 2 * 60 * 60 * 1000);
+            document.getElementById('taskDueInput').value = toDateTimeLocal(defaultDue);
+
+            const remMode = taskToEdit ? (taskToEdit.reminderMode || 'none') : '30';
+            document.getElementById('taskReminderSelect').value = remMode;
+            document.getElementById('customReminderWrapper').classList.toggle('hidden', remMode !== 'custom');
+            if (taskToEdit && taskToEdit.customReminderAt) {
+                document.getElementById('taskCustomReminderInput').value = toDateTimeLocal(new Date(taskToEdit.customReminderAt));
+            } else {
+                document.getElementById('taskCustomReminderInput').value = '';
+            }
+
+            updateModalPhotoUI();
+            document.getElementById('taskModal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('taskTitleInput').focus(), 200);
+        }
+
+        function updateModalPhotoUI() {
+            const previewImg = document.getElementById('photoPreviewImg');
+            const placeholder = document.getElementById('photoPlaceholder');
+            const removeBtn = document.getElementById('removePhotoBtn');
+
+            if (currentPhotoDataUrl) {
+                previewImg.src = currentPhotoDataUrl;
+                previewImg.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+                removeBtn.classList.remove('hidden');
+            } else {
+                previewImg.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+                removeBtn.classList.add('hidden');
+            }
+        }
+
+        function closeTaskModal() {
+            document.getElementById('taskModal').classList.add('hidden');
+            editingTaskId = null;
+            currentPhotoDataUrl = '';
+        }
+
+        async function handleImageSelected(file) {
+            if (!file) return;
+            try {
+                const compressed = await compressImage(file, 800, 0.6);
+                if (document.getElementById('taskModal').classList.contains('hidden')) {
+                    openTaskModal({ photoUrl: compressed });
+                } else {
+                    currentPhotoDataUrl = compressed;
+                    updateModalPhotoUI();
+                }
+            } catch (err) {
+                showToast('Không thể nén ảnh này, vui lòng thử lại.');
+            }
+        }
+
+        /* =========================================================
+           CÀI ĐẶT NHẮC NHỞ BUỔI SÁNG
+           ========================================================= */
+        function updateMorningUI() {
+            document.getElementById('morningBadgeTime').textContent = settings.morningTime;
+            document.getElementById('morningActiveDot').classList.toggle('hidden', !settings.morningEnabled);
+            document.getElementById('morningEnabledToggle').checked = settings.morningEnabled;
+            document.getElementById('morningTimeInput').value = settings.morningTime;
+        }
+
+        function buildMorningSummaryText() {
+            const count = tasks.length;
+            if (count === 0) return 'Hôm nay bạn chưa có công việc nào cần làm. Chúc một ngày tốt lành!';
+            const firstTwo = [...tasks]
+                .sort((a, b) => new Date(a.dueAt) - new Date(b.dueAt))
+                .slice(0, 2)
+                .map(t => `• ${t.title}`)
+                .join('\n');
+            return `Hôm nay bạn có ${count} công việc:\n${firstTwo}${count > 2 ? `\n...và ${count - 2} việc khác.` : ''}`;
+        }
+
+        async function sendBrowserNotification(title, body) {
+            if (!('Notification' in window)) {
+                showToast(`${title}: ${body.replace(/\n/g, ' ')}`);
+                return;
+            }
+            let permission = Notification.permission;
+            if (permission === 'default') permission = await Notification.requestPermission();
+            if (permission === 'granted') {
+                new Notification(title, { body });
+                showToast('Đã gửi thông báo sáng!');
+            } else {
+                showToast('Chưa cấp quyền thông báo: ' + body.replace(/\n/g, ' | '));
+            }
+        }
+
+        /* =========================================================
+           GẮN SỰ KIỆN GIAO DIỆN
+           ========================================================= */
+        document.getElementById('googleSignInBtn').addEventListener('click', async () => {
+            if (!auth) return showAuthError('Thiếu cấu hình kết nối máy chủ.');
+            clearAuthError();
+            try {
+                const provider = new GoogleAuthProvider();
+                await signInWithPopup(auth, provider);
+            } catch (err) {
+                showAuthError('Đăng nhập Google không thành công hoặc bị hủy. Bạn có thể thử Email hoặc Dùng thử nhanh.');
+            }
+        });
+
+        document.getElementById('toggleAuthModeBtn').addEventListener('click', () => {
+            isRegisterMode = !isRegisterMode;
+            document.getElementById('emailAuthSubmitBtn').textContent = isRegisterMode ? 'Tạo tài khoản' : 'Đăng nhập';
+            document.getElementById('toggleAuthModeBtn').textContent = isRegisterMode ? 'Đã có tài khoản? Đăng nhập' : 'Chưa có tài khoản? Đăng ký ngay';
+            clearAuthError();
+        });
+
+        document.getElementById('emailAuthForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!auth) return showAuthError('Thiếu cấu hình kết nối máy chủ.');
+            clearAuthError();
+            const email = document.getElementById('authEmail').value.trim();
+            const password = document.getElementById('authPassword').value;
+            try {
+                if (isRegisterMode) {
+                    await createUserWithEmailAndPassword(auth, email, password);
+                } else {
+                    await signInWithEmailAndPassword(auth, email, password);
+                }
+            } catch (err) {
+                showAuthError(isRegisterMode ? 'Không thể đăng ký (email có thể đã tồn tại).' : 'Sai email hoặc mật khẩu.');
+            }
+        });
+
+        document.getElementById('guestContinueBtn').addEventListener('click', async () => {
+            if (!auth) return showAuthError('Thiếu cấu hình kết nối máy chủ.');
+            clearAuthError();
+            try {
+                await signInAnonymously(auth);
+            } catch (err) {
+                showAuthError('Không thể bắt đầu phiên dùng thử.');
+            }
+        });
+
+        // Chụp ảnh / Tải ảnh
+        document.getElementById('cameraInput').addEventListener('change', (e) => {
+            handleImageSelected(e.target.files[0]);
+            e.target.value = '';
+        });
+        document.getElementById('modalGalleryInput').addEventListener('change', (e) => {
+            handleImageSelected(e.target.files[0]);
+            e.target.value = '';
+        });
+
+        // Mở/Đóng modal thêm việc
+        document.getElementById('addTextTaskBtn').addEventListener('click', () => openTaskModal());
+        document.getElementById('desktopAddBtn').addEventListener('click', () => openTaskModal());
+        document.getElementById('closeTaskModalBtn').addEventListener('click', closeTaskModal);
+
+        document.getElementById('removePhotoBtn').addEventListener('click', () => {
+        // Lưu công việc lên đám mây (CHỈ DỮ LIỆU VĂN BẢN)
+        document.getElementById('taskForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser || !db) return;
+
+            const title = document.getElementById('taskTitleInput').value.trim();
+            const dueVal = document.getElementById('taskDueInput').value;
+            const reminderMode = document.getElementById('taskReminderSelect').value;
+            const customRemVal = document.getElementById('taskCustomReminderInput').value;
+            if (!title || !dueVal) return;
+
+            const photoToSaveLocally = currentPhotoDataUrl;
+            const payload = {
+                title,
+                dueAt: new Date(dueVal).toISOString(),
+                reminderMode,
+                customReminderAt: (reminderMode === 'custom' && customRemVal) ? new Date(customRemVal).toISOString() : '',
+                hasLocalPhoto: Boolean(photoToSaveLocally),
+                completed: false,
+                updatedAt: new Date().toISOString()
+            };
+
+            setSyncStatus('syncing', 'Đang lưu...');
+            closeTaskModal();
+
+            try {
+                if (editingTaskId) {
+                    await updateDoc(getTaskDocRef(currentUser.uid, editingTaskId), payload);
+                    saveLocalPhoto(editingTaskId, photoToSaveLocally);
+                    renderTasks();
+                    showToast('Đã cập nhật & đồng bộ công việc');
+                } else {
+                    payload.createdAt = new Date().toISOString();
+                    const docRef = await addDoc(getTasksColRef(currentUser.uid), payload);
+                    saveLocalPhoto(docRef.id, photoToSaveLocally);
+                    renderTasks();
+                    showToast('Đã lưu & đồng bộ lên mọi thiết bị');
+                }
+            } catch (err) {
+                console.error('Lỗi lưu công việc:', err);
+                showToast('Lưu thất bại, vui lòng kiểm tra kết nối mạng.');
+            }
+        });
+
+        // Sự kiện trên từng thẻ công việc
+        document.getElementById('taskList').addEventListener('click', (e) => {
+            const completeBtn = e.target.closest('[data-complete-id]');
+            if (completeBtn) return completeTask(completeBtn.dataset.completeId);
+
+            const editBtn = e.target.closest('[data-edit-id]');
+            if (editBtn) {
+                const task = tasks.find(t => t.id === editBtn.dataset.editId);
+                if (task) openTaskModal({ taskToEdit: task });
+                return;
+            }
+
+            const zoomBtn = e.target.closest('[data-zoom-id]');
+            if (zoomBtn) {
+                const task = tasks.find(t => t.id === zoomBtn.dataset.zoomId);
+                const localPhoto = getLocalPhoto(zoomBtn.dataset.zoomId);
+                if (task && localPhoto) {
+                    document.getElementById('viewerImg').src = localPhoto;
+                    document.getElementById('viewerCaption').textContent = task.title;
+                    document.getElementById('imageViewerModal').classList.remove('hidden');
+                }
+            }
+        });
+
+        // Đóng Lightbox
+        document.getElementById('closeImageViewerBtn').addEventListener('click', () => {
+            document.getElementById('imageViewerModal').classList.add('hidden');
+        });
+        document.getElementById('imageViewerModal').addEventListener('click', (e) => {
+            if (e.target.id === 'imageViewerModal') document.getElementById('imageViewerModal').classList.add('hidden');
+        });
+
+        // Hoàn tác xóa công việc
+        document.getElementById('toastUndoBtn').addEventListener('click', async () => {
+            if (!lastDeletedTask || !currentUser || !db) return;
+            const { id, _localPhoto, ...data } = lastDeletedTask;
+            lastDeletedTask = null;
+            document.getElementById('toast').classList.add('hidden');
+            setSyncStatus('syncing', 'Đang khôi phục...');
+            try {
+                await setDoc(getTaskDocRef(currentUser.uid, id), data);
+                if (_localPhoto) saveLocalPhoto(id, _localPhoto);
+                renderTasks();
+                showToast('Đã khôi phục công việc lên đám mây');
+            } catch (err) {
+                console.error('Lỗi hoàn tác:', err);
+                showToast('Không thể hoàn tác, vui lòng thử lại.');
+            }
+        });
+
+        // Cài đặt buổi sáng & Tài khoản
+        document.getElementById('openSettingsBtn').addEventListener('click', () => {
+            updateMorningUI();
+            document.getElementById('settingsModal').classList.remove('hidden');
+        });
+        document.getElementById('accountMenuBtn').addEventListener('click', () => {
+            updateMorningUI();
+            document.getElementById('settingsModal').classList.remove('hidden');
+        });
+        document.getElementById('closeSettingsBtn').addEventListener('click', () => {
+            document.getElementById('settingsModal').classList.add('hidden');
+        });
+        document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
+            settings.morningEnabled = document.getElementById('morningEnabledToggle').checked;
+            settings.morningTime = document.getElementById('morningTimeInput').value || '07:30';
+            updateMorningUI();
+            document.getElementById('settingsModal').classList.add('hidden');
+            if (currentUser && db) {
+                try {
+                    await setDoc(getSettingsDocRef(currentUser.uid), settings, { merge: true });
+                    showToast(`Đã đồng bộ nhắc nhở sáng lúc ${settings.morningTime}`);
+                } catch (err) {
+                    console.error('Lỗi lưu cài đặt:', err);
+                }
+            }
+        });
+        document.getElementById('testNotificationBtn').addEventListener('click', () => {
+            sendBrowserNotification('☀️ Chào buổi sáng! Lịch việc hôm nay', buildMorningSummaryText());
+        });
+        document.getElementById('signOutBtn').addEventListener('click', async () => {
+            document.getElementById('settingsModal').classList.add('hidden');
+            if (auth) await signOut(auth);
+        });
+
+        // Cập nhật nhãn đếm ngược mỗi 30 giây
+        setInterval(() => {
+            if (currentUser) renderTasks();
+        }, 30000);
+    </script>
+</body>
+</html>
